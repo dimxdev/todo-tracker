@@ -1,9 +1,12 @@
+**English** | [Bahasa Indonesia](README.id.md)
+
 # Todo Tracker
 
-Aplikasi Todo Tracker full-stack: REST API backend + frontend yang mengonsumsinya.
-Dibuat sebagai take-home test untuk posisi Software Engineer Intern di FOOM Lab Global.
+Todo Tracker is a full-stack todo app made of a REST API and a web frontend that consumes it. You can list, add, complete, and delete todos, and each todo has a title and an optional description.
 
-## Tampilan
+It was built as a take-home test for a Software Engineer Intern position at FOOM Lab Global. The goal was to show a clean, layered backend and a typed frontend, with the setup kept as short as possible so a reviewer can run it quickly.
+
+## Screenshots
 
 <p align="center">
   <img src="docs/screenshots/todo-tracker-1.webp" width="100%" alt="Todo Tracker" />
@@ -13,106 +16,102 @@ Dibuat sebagai take-home test untuk posisi Software Engineer Intern di FOOM Lab 
   <img src="docs/screenshots/todo-tracker-3.webp" width="49%" alt="Todo Tracker" />
 </p>
 
-## Tech Stack
+## Features
 
-**Backend**
-- Node.js (ES Modules)
-- Express.js — REST API
-- Sequelize (ORM) + SQLite
-- CORS
+- REST API to list, create, update, and delete todos.
+- Frontend where you add a todo (title and optional description), toggle it as completed, and delete it.
+- Light and dark theme toggle, saved in the browser.
+- Loading, empty, and error states in the UI.
+- Input validation in the API, with 400 and 404 responses and a JSON error body.
+- Database schema managed with Sequelize migrations.
 
-**Frontend**
-- Next.js (App Router)
-- React + TypeScript
-- Tailwind CSS
+## Tech stack
 
-## Struktur Proyek
+**Backend:** Node.js (ES modules), Express 5, Sequelize with SQLite, `cors`.
 
-```
-.
-├── backend/
-│   ├── config/config.cjs             # konfigurasi koneksi database
-│   ├── src/
-│   │   ├── db/index.js               # instance Sequelize
-│   │   ├── modules/todo/             # fitur todo (model, service, controller, routes)
-│   │   ├── middleware/               # error handling terpusat
-│   │   ├── migrations/               # migration Sequelize
-│   │   └── server.js                 # entry point
-│   └── .env.example
-└── frontend/
-    ├── src/
-    │   ├── app/                      # halaman & layout (App Router)
-    │   ├── features/todo/            # komponen fitur todo
-    │   ├── lib/api.ts                # client HTTP ke backend
-    │   └── types/todo.ts             # tipe TypeScript
-    └── .env.example
-```
+**Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4.
 
-Backend memakai pola berlapis **routes → controller → service → model**:
-- **routes** — memetakan URL ke controller
-- **controller** — urusan HTTP: validasi input, status code, response
-- **service** — logika bisnis & akses data (tanpa menyentuh req/res)
-- **model** — definisi tabel via Sequelize
+## Architecture
 
-## Cara Menjalankan
+The backend is organized by feature, in layers: **routes** map URLs to controllers, **controllers** handle HTTP (input validation, status codes, responses), **services** hold business logic and data access without touching `req` or `res`, and **models** define the table through Sequelize. Errors go through one centralized middleware. The frontend talks to the API through a single client in `src/lib/api.ts`.
 
-Butuh Node.js (v18+). Jalankan backend dan frontend di dua terminal terpisah.
+Design choices:
 
-### 1. Backend
-
-```bash
-cd backend
-npm install
-cp .env.example .env          # opsional, ada nilai default
-npx sequelize-cli db:migrate  # buat tabel di database.sqlite
-npm run dev                   # jalan di http://localhost:4000
-```
-
-### 2. Frontend
-
-```bash
-cd frontend
-npm install
-cp .env.example .env    # base URL API
-npm run dev                   # jalan di http://localhost:3000
-```
-
-Buka http://localhost:3000 di browser.
+- SQLite, so the reviewer needs no database server. Because Sequelize is the abstraction, moving to Postgres or MySQL only needs a config change.
+- One folder per feature (`modules/todo/`) instead of global `models/`, `controllers/`, and `routes/` folders.
+- A separate service layer, so business logic can be reused and tested without Express.
+- Centralized error handling. Express 5 forwards errors from async handlers, so controllers need no repeated `try/catch`.
 
 ## REST API
 
 Base URL: `http://localhost:4000`
 
-| Method | Endpoint      | Keterangan       | Body                                         |
-|--------|---------------|------------------|----------------------------------------------|
-| GET    | `/todos`      | Ambil semua todo | —                                            |
-| POST   | `/todos`      | Buat todo baru   | `{ "title", "description?", "completed?" }`  |
-| PUT    | `/todos/:id`  | Update todo      | `{ "title?", "description?", "completed?" }` |
-| DELETE | `/todos/:id`  | Hapus todo       | —                                            |
+| Method | Endpoint | Description | Body |
+|---|---|---|---|
+| GET | `/todos` | List all todos (newest first) | none |
+| POST | `/todos` | Create a todo | `{ "title", "description?", "completed?" }` |
+| PUT | `/todos/:id` | Update a todo | `{ "title?", "description?", "completed?" }` |
+| DELETE | `/todos/:id` | Delete a todo | none |
 
-**Field todo:** `id` (auto-increment), `title` (string, wajib), `description` (string, opsional), `completed` (boolean, default `false`).
+A todo has `id` (auto-increment), `title` (string, required), `description` (string, optional), and `completed` (boolean, default `false`). `title` cannot be empty.
 
-Contoh:
 ```bash
 curl -X POST http://localhost:4000/todos \
   -H "Content-Type: application/json" \
-  -d '{"title":"Belajar Express"}'
+  -d '{"title":"Learn Express"}'
 ```
 
-## Design Decisions
+## Project structure
 
-- **SQLite** dipilih agar zero-setup — penilai tidak perlu memasang database server, cukup jalankan migration. Karena memakai Sequelize sebagai abstraksi, pindah ke Postgres/MySQL nanti cukup mengubah `config` tanpa menyentuh kode fitur.
-- **Struktur modular per-fitur** (`modules/todo/`) alih-alih memisah global `models/`, `controllers/`, `routes/`. Semua yang berkaitan dengan satu fitur berada di satu folder, memudahkan penambahan fitur baru.
-- **Service layer terpisah** memisahkan logika bisnis dari lapisan HTTP, sehingga service bisa dipakai ulang dan mudah dites tanpa bergantung pada Express.
-- **Error handling terpusat** lewat satu middleware. Express 5 otomatis meneruskan error dari fungsi async, jadi controller tetap bersih tanpa `try/catch` berulang.
-- **API client terpusat** di frontend (`lib/api.ts`) — komponen tidak berurusan langsung dengan `fetch`/URL, konsisten dengan semangat service layer di backend.
+```
+.
+├── backend/
+│   ├── config/config.cjs     # database connection config
+│   └── src/
+│       ├── db/               # Sequelize instance
+│       ├── modules/todo/     # model, service, controller, routes
+│       ├── middleware/       # centralized error handling
+│       ├── migrations/       # Sequelize migrations
+│       └── server.js         # entry point
+└── frontend/
+    └── src/
+        ├── app/              # pages and layout (App Router)
+        ├── features/         # todo components and theme toggle
+        ├── lib/api.ts        # HTTP client for the backend
+        └── types/todo.ts     # TypeScript types
+```
 
-## Possible Improvements
+## Getting started
 
-- Validasi input yang lebih kuat (mis. Zod / express-validator) dan pesan error terstruktur.
-- Pagination & filter (mis. tampilkan hanya yang belum selesai) pada `GET /todos`.
-- Automated test (unit test untuk service, integration test untuk endpoint).
-- Optimistic UI update agar terasa lebih instan sebelum respons server tiba.
-- Autentikasi user sehingga tiap orang punya daftar todo sendiri.
-- Deploy (backend + database managed, frontend ke Vercel).
+Prerequisite: Node.js. Run the backend and the frontend in two separate terminals.
 
+Environment variables: the backend uses `PORT` (default 4000) and `CORS_ORIGIN` (default `http://localhost:3000`). The frontend uses `NEXT_PUBLIC_API_BASE_URL`. Both folders include a `.env.example`.
+
+**1. Backend**
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+npx sequelize-cli db:migrate   # creates the tables in database.sqlite
+npm run dev                    # http://localhost:4000
+```
+
+**2. Frontend**
+
+```bash
+cd frontend
+npm install
+cp .env.example .env           # sets the API base URL
+npm run dev                    # http://localhost:3000
+```
+
+Open http://localhost:3000 in a browser.
+
+## Possible improvements
+
+Stronger input validation, pagination and filtering on `GET /todos`, automated tests, optimistic UI updates, user authentication, and deployment.
+
+## Context
+
+Take-home test for a Software Engineer Intern position at FOOM Lab Global.
