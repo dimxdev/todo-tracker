@@ -3,6 +3,16 @@
 Aplikasi Todo Tracker full-stack: REST API backend + frontend yang mengonsumsinya.
 Dibuat sebagai take-home test untuk posisi Software Engineer Intern di FOOM Lab Global.
 
+## Tampilan
+
+<p align="center">
+  <img src="docs/screenshots/todo-tracker-1.webp" width="100%" alt="Todo Tracker" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/todo-tracker-2.webp" width="49%" alt="Todo Tracker" />
+  <img src="docs/screenshots/todo-tracker-3.webp" width="49%" alt="Todo Tracker" />
+</p>
+
 ## Tech Stack
 
 **Backend**
